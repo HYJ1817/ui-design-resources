@@ -1,0 +1,82 @@
+filters:
+  and:
+    - file.inFolder("UI 设计资源")
+    - file.ext == "md"
+    - file.path != "UI 设计资源/_分类与字段说明.md"
+    - file.path != "UI 设计资源/设计工作流.md"
+formulas:
+  分类: if(file.hasTag("风格"), "🎨 设计风格", if(file.hasTag("设计系统"), "🧱 设计系统", if(file.hasTag("排版"), "🔤 字体排版", if(file.hasTag("图标"), "🔣 图标", if(file.hasTag("插画"), "✏️ 插画", if(file.hasTag("动效"), "🌀 动效", if(file.hasTag("组件"), "🧩 UI 组件", if(file.hasTag("交互"), "🖱️ 交互设计", if(file.hasTag("开发辅助"), "🔌 开发辅助", if(file.hasTag("设计灵感") || file.hasTag("灵感"), "💡 设计灵感", "📌 未归类"))))))))))
+  形态: if(file.hasTag("Skill"), "🛠️ Skill", if(file.hasTag("MCP"), "🔌 MCP", if(file.hasTag("npm"), "📦 npm 库", if(file.hasTag("在线"), "🌐 在线站", "❓ 其他"))))
+  收藏: file.ctime.format("YYYY-MM-DD")
+properties:
+  formula.分类:
+    displayName: 分类
+  formula.形态:
+    displayName: 形态
+  formula.收藏:
+    displayName: 收藏日期
+  note.维护状态:
+    displayName: 维护状态
+  note.独特价值:
+    displayName: 独特价值
+  file.tags:
+    displayName: 全部标签
+views:
+  - type: table
+    name: 📋 全部资源
+    order:
+      - file.name
+      - formula.分类
+      - 维护状态
+      - formula.形态
+      - 独特价值
+      - file.tags
+      - formula.收藏
+  - type: cards
+    name: 🗂️ 按分类
+    groupBy:
+      property: formula.分类
+      direction: ASC
+    order:
+      - file.name
+      - 独特价值
+      - formula.形态
+      - 维护状态
+  - type: table
+    name: ⭐ 活跃维护
+    filters:
+      and:
+        - note.维护状态 == "活跃"
+    order:
+      - file.name
+      - formula.分类
+      - 独特价值
+  - type: table
+    name: 🔌 按形态
+    groupBy:
+      property: formula.形态
+      direction: ASC
+    order:
+      - file.name
+      - formula.分类
+      - 独特价值
+  - type: table
+    name: 🕐 最近收藏
+    order:
+      - file.name
+      - formula.收藏
+      - formula.分类
+      - 独特价值
+    sort:
+      - property: file.ctime
+        direction: DESC
+  - type: table
+    name: 🛠️ 开发工具与 Skill
+    filters:
+      and:
+        - file.hasTag("开发辅助") || file.hasTag("Skill") || file.hasTag("MCP") || file.hasTag("npm")
+    order:
+      - file.name
+      - formula.形态
+      - 独特价值
+      - file.tags
